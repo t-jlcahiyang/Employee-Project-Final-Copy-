@@ -1,15 +1,17 @@
 ﻿$(document).on("click", ".btn-takehome", function () {
 
     var row = $(this).closest("tr");
+    console.log("test ", row[0])
 
     var EmployeeNumber = row.find("td:eq(1)").text();
-    var DailyRate = row.find("td:eq(6)").text();
+    var DailyRate = row.find("td:eq(8)").text();
     $("#StartDate").val('');
     $("#EndDate").val('');
     $("#CompDailyRate").val(DailyRate);
     $("#CompEmpNumber").val(EmployeeNumber);
 
-
+    
+    console.log(DailyRate)
     $("#ModalForPay").modal("show");
 });
 

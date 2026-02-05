@@ -37,14 +37,15 @@ namespace EmployeeApplication.Repositories
             {
                 EmployeeList.Add(new Employee
                 {
-                    ID = reader["ID"] == DBNull.Value ? 0 : Convert.ToInt32(reader["ID"]),
-                    EmployeeNumber = reader["EmployeeNumber"] != DBNull.Value ? reader["EmployeeNumber"].ToString() : string.Empty,
-                    FirstName = reader["FirstName"] != DBNull.Value ? reader["FirstName"].ToString() : string.Empty,
-                    MiddleName = reader["MiddleName"] != DBNull.Value ? reader["MiddleName"].ToString() : string.Empty,
-                    LastName = reader["LastName"] != DBNull.Value ? reader["LastName"].ToString() : string.Empty,
+                    ID = reader["ID"] as int? ?? 0,
+                    EmployeeNumber = reader["EmployeeNumber"]?.ToString() ?? string.Empty,
+                    FirstName = reader["FirstName"]?.ToString() ?? string.Empty,
+                    MiddleName = reader["MiddleName"]?.ToString() ?? string.Empty,
+                    LastName = reader["LastName"]?.ToString() ?? string.Empty,
                     BirthDate = reader["BirthDate"] != DBNull.Value ? Convert.ToDateTime(reader["BirthDate"]) : DateTime.MinValue,
-                    DailyRate = reader["DailyRate"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["DailyRate"]),
-                    WorkingDays = reader["WorkingDays"] != DBNull.Value ? reader["WorkingDays"].ToString() : string.Empty
+                    _BirthDate = (reader["BirthDate"] as DateTime?) ?.ToString("MMMM dd, yyyy")?? string.Empty,
+                    DailyRate = reader["DailyRate"] as Decimal? ?? 0,
+                    WorkingDays = reader["WorkingDays"]?.ToString() ?? string.Empty,
                 });
             }
 

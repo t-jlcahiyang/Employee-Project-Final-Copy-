@@ -1,15 +1,16 @@
 ﻿$(document).on("click", ".btn-edit", function () {
 
     var row = $(this).closest("tr");
+    console.log(row[0])
 
     var ID = row.find("td:eq(0)").text();
     var FirstName = row.find("td:eq(2)").text();
     var MiddleName = row.find("td:eq(3)").text();
     var LastName = row.find("td:eq(4)").text();
-    var Bdate = row.find("td:eq(5)").text();
+    var Bdate = row.find("td:eq(6)").text();
     var BirthDate = Bdate.split("T")["0"];
-    var DailyRate = row.find("td:eq(6)").text();
-    var WorkingDays = row.find("td:eq(7)").text();
+    var DailyRate = row.find("td:eq(8)").text();
+    var WorkingDays = row.find("td:eq(9)").text();
 
     $("#ID").val(ID);
     $("#EditFirstName").val(FirstName);

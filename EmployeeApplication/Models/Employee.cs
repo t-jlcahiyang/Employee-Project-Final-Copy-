@@ -8,6 +8,7 @@
         public string? MiddleName { get; set; }
         public string LastName {  get; set; }
         public DateTime BirthDate { get; set; }
+        public string _BirthDate { get; set; }
         public decimal DailyRate { get; set; }
         public string WorkingDays {  get; set; }
     }
