@@ -23,10 +23,12 @@
         data: JSON.stringify(data),
         success: function () {
             alert("Sucess");
+            $("#ModalForAdd").modal("hide");
+            location.reload();
         },
-        error: function (error) {
-            console.log(error);
-            alert("Save failed");
+        error: function (response) {
+            alert("error");
+
         }
     });
 

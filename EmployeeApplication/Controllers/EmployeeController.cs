@@ -47,66 +47,86 @@ namespace EmployeeApplication.Controllers
 
             //return Ok(formatList);
         }
+        [HttpGet("{id:int}")]
+        public IActionResult GetEmployee(int id)
+        {
+            var employee = _repo.GetEmployeeByID(id);
+            if(employee == null)
+            {
+                return BadRequest("Employee does not exist");
+            }
+            return Ok(employee);
+        }
 
         [HttpPost]
-        public IActionResult OnPostAddEmployee(AddEmployeeDTO employeedto)
+        public IActionResult OnPostAddEmployee([FromBody] AddEmployeeDTO employeedto)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                return BadRequest(ModelState);
-            }
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
 
-            var employee = new Employee
-            {
-                FirstName = employeedto.FirstName,
-                MiddleName = employeedto.MiddleName,
-                LastName = employeedto.LastName,
-                BirthDate = employeedto.BirthDay,
-                DailyRate = employeedto.DailyRate,
-                WorkingDays = employeedto.WorkingDays
-            };
+                var employee = new Employee
+                {
+                    FirstName = employeedto.FirstName,
+                    MiddleName = employeedto.MiddleName,
+                    LastName = employeedto.LastName,
+                    BirthDate = employeedto.BirthDay,
+                    DailyRate = employeedto.DailyRate,
+                    WorkingDays = employeedto.WorkingDays
+                };
 
-            var result = _repo.InsertEmployee(employee);
-            if (result)
-            {
+                var result = _repo.InsertEmployee(employee);
+                if (!result)
+                {
+                    return StatusCode(500, "Cant insert");
+                }
+
                 return Ok(result);
             }
-            else
+            catch (Exception ex)
             {
-                return StatusCode(500, "Cant insert");
+                return StatusCode(500, ex.Message);
             }
+
         }
 
         [HttpPut("{id:int}")]
-        public IActionResult OnPutEditEmployee(int id, EditEmployeeDTO updated)
+        public IActionResult OnPutEditEmployee(int id, [FromBody] EditEmployeeDTO updated)
         {
-
-            if (!ModelState.IsValid)
+            try
             {
-                return BadRequest(ModelState);
-            }
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
 
-            var employee = new Employee
-            {
-                ID = updated.Id,
-                FirstName = updated.FirstName,
-                MiddleName = updated.MiddleName,
-                LastName = updated.LastName,
-                BirthDate = updated.BirthDay,
-                DailyRate = updated.DailyRate,
-                WorkingDays = updated.WorkingDays
-            };
+                var employee = new Employee
+                {
+                    ID = updated.Id,
+                    FirstName = updated.FirstName,
+                    MiddleName = updated.MiddleName,
+                    LastName = updated.LastName,
+                    BirthDate = updated.BirthDay,
+                    DailyRate = updated.DailyRate,
+                    WorkingDays = updated.WorkingDays
+                };
 
-            var result = _repo.UpdateEmployee(employee);
-            if (result)
-            {
+                var result = _repo.UpdateEmployee(employee);
+                if (!result)
+                {
+                    return StatusCode(500, "Cant update");
+                }
                 return Ok(result);
             }
-            else
+            catch (Exception ex)
             {
-
-                return StatusCode(500, "Cant update");
+                return StatusCode(500, ex.Message);
             }
+
+
         }
 
 
@@ -125,7 +145,7 @@ namespace EmployeeApplication.Controllers
         }
 
         [HttpPost("TakeHomePay")]
-        public IActionResult PostTakeHomePay(TakeHomePayDTO THP)
+        public IActionResult PostTakeHomePay([FromBody] TakeHomePayDTO THP)
         {
             try
             {
@@ -134,7 +154,6 @@ namespace EmployeeApplication.Controllers
             }
             catch(Exception ex)
             {
-                Console.WriteLine("error", ex);
                return StatusCode(500, "failed to show data");
             }
         }

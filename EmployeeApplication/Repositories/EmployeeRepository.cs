@@ -1,6 +1,7 @@
 ﻿using EmployeeApplication.Data;
 using EmployeeApplication.Models;
 using Microsoft.AspNetCore.Components.Server;
+using Microsoft.Data.SqlClient;
 
 namespace EmployeeApplication.Repositories
 {
@@ -11,6 +12,7 @@ namespace EmployeeApplication.Repositories
         public bool UpdateEmployee(Employee employee);
         public bool DeleteEmployee(int id);
         public decimal ComputeTakeHomePay(DateTime StartDate, DateTime EndDate, decimal DailyRate);
+        public Employee? GetEmployeeByID(int id);
 
     }
     public class EmployeeRepository : IEmployeeRepository
@@ -45,11 +47,39 @@ namespace EmployeeApplication.Repositories
                     BirthDate = reader["BirthDate"] != DBNull.Value ? Convert.ToDateTime(reader["BirthDate"]) : DateTime.MinValue,
                     _BirthDate = (reader["BirthDate"] as DateTime?) ?.ToString("MMMM dd, yyyy")?? string.Empty,
                     DailyRate = reader["DailyRate"] as Decimal? ?? 0,
-                    WorkingDays = reader["WorkingDays"]?.ToString() ?? string.Empty,
+                    WorkingDays = reader["WorkingDays"]?.ToString() ?? string.Empty
                 });
             }
 
             return EmployeeList;
+        }
+
+        public Employee? GetEmployeeByID (int id)
+        {
+            using var connection = _connectionProvider.CreateConnection();
+            using var command = connection.CreateCommand();
+            command.CommandText = @"Select * from Employees where ID = @id";
+            command.CommandType = System.Data.CommandType.Text;
+
+            command.Parameters.AddWithValue("@id", id);
+            connection.Open();
+            using var reader = command.ExecuteReader(); 
+            if (reader.Read())
+            {
+                return new Employee
+                {
+                    ID = reader["ID"] as int? ?? 0,
+                    EmployeeNumber = reader["EmployeeNumber"]?.ToString() ?? string.Empty,
+                    FirstName = reader["FirstName"]?.ToString() ?? string.Empty,
+                    MiddleName = reader["MiddleName"]?.ToString() ?? string.Empty,
+                    LastName = reader["LastName"]?.ToString() ?? string.Empty,
+                    BirthDate = reader["BirthDate"] != DBNull.Value ? Convert.ToDateTime(reader["BirthDate"]) : DateTime.MinValue,
+                    _BirthDate = (reader["BirthDate"] as DateTime?)?.ToString("MMMM dd, yyyy") ?? string.Empty,
+                    DailyRate = reader["DailyRate"] as Decimal? ?? 0,
+                    WorkingDays = reader["WorkingDays"]?.ToString() ?? string.Empty
+                };
+            }
+            return null;
         }
 
         public bool InsertEmployee (Employee employee)
@@ -58,6 +88,7 @@ namespace EmployeeApplication.Repositories
             using var cmd = connection.CreateCommand();
             cmd.CommandText = @"Insert into Employees(FirstName, MiddleName, LastName, BirthDate, DailyRate, WorkingDays, EmployeeNumber)
                                 values (@firstname, @middlename, @lastname, @birthdate, @dailyrate, @workingdays, @employeenumber)";
+            cmd.CommandType = System.Data.CommandType.Text;
             cmd.Parameters.AddWithValue("@firstname", employee.FirstName.ToUpper());
             cmd.Parameters.AddWithValue("@middlename", employee.MiddleName.ToUpper());
             cmd.Parameters.AddWithValue("@lastname", employee.LastName.ToUpper());
